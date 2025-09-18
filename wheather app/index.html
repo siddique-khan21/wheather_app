@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    /* Google Font */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #89f7fe, #66a6ff);
+    }
+
+    .weather-app {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 30px;
+      width: 350px;
+      text-align: center;
+      backdrop-filter: blur(15px);
+      box-shadow: 0px 8px 25px rgba(0, 0, 0, 0.2);
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    .weather-app h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+
+    .input-box {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .input-box input {
+      padding: 10px;
+      border: none;
+      border-radius: 10px 0 0 10px;
+      outline: none;
+      font-size: 1rem;
+      width: 70%;
+    }
+
+    .input-box button {
+      padding: 10px 15px;
+      border: none;
+      background: #4a90e2;
+      color: #fff;
+      font-size: 1rem;
+      border-radius: 0 10px 10px 0;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .input-box button:hover {
+      background: #357ABD;
+    }
+
+    .weather-result {
+      margin-top: 20px;
+      color: #fff;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .weather-result h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .weather-result p {
+      font-size: 1.2rem;
+      margin: 5px 0;
+    }
+
+    .weather-icon {
+      width: 80px;
+      margin: 15px auto;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="weather-app">
+    <h2>🌤 Weather Finder</h2>
+    <div class="input-box">
+      <input type="text" id="placeInput" placeholder="Enter city...">
+      <button onclick="getWeather()">Search</button>
+    </div>
+    <div id="weatherResult" class="weather-result"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const place = document.getElementById("placeInput").value;
+      const resultDiv = document.getElementById("weatherResult");
+
+      if (place === "") {
+        resultDiv.innerHTML = "<p>Please enter a city 🌍</p>";
+        return;
+      }
+
+      const apiKey = "c8744723f609406a9ef80734251809";
+      const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${place}&aqi=yes`;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error("City not found");
+        }
+        const data = await response.json();
+
+        resultDiv.innerHTML = `
+          <h3>${data.location.name}, ${data.location.country}</h3>
+          <img class="weather-icon" src="${data.current.condition.icon}" alt="Weather icon">
+          <p>🌡 Temperature: <strong>${data.current.temp_c}°C</strong></p>
+          <p>☁ Condition: ${data.current.condition.text}</p>
+          <p>💨 Wind: ${data.current.wind_kph} kph</p>
+        `;
+      } catch (error) {
+        resultDiv.innerHTML = "<p>❌ City not found. Try again.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
